@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AFSP Operator | Dashboard</title>
+    <style>
+        /* Modern Dark Theme */
+        :root {
+            --bg: #0D0D0D;
+            --surface: #171717;
+            --surface-light: #242424;
+            --accent: #00ffcc;
+            --accent-blue: #4285F4;
+            --text-main: #E0E0E0;
+            --text-dim: #A0A0A0;
+            --danger: #ff4757;
+        }
+
+        body { 
+            font-family: 'Inter', system-ui, sans-serif; 
+            background-color: var(--bg); color: var(--text-main); 
+            margin: 0; padding: 0; line-height: 1.6;
+        }
+        
+        /* Navigation */
+        nav {
+            padding: 20px 40px; border-bottom: 1px solid var(--surface-light);
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--surface);
+        }
+        .logo { font-weight: 800; font-size: 1.5rem; color: var(--accent); letter-spacing: 2px; }
+
+        /* Main Container & Grid */
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .dashboard-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(450px, 1fr)); gap: 25px;
+        }
+
+        /* Card System */
+        .card { 
+            background: var(--surface); border: 1px solid var(--surface-light);
+            padding: 30px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; border-bottom: 1px solid var(--surface-light); padding-bottom: 15px; }
+        h2 { margin: 0; color: #ffffff; font-size: 1.4rem; }
+        p.desc { color: var(--text-dim); font-size: 0.9rem; margin-top: 0; margin-bottom: 20px;}
+        
+        /* Buttons */
+        .btn-group { display: flex; gap: 10px; }
+        .btn { 
+            background: var(--accent); color: #000; border: none; 
+            padding: 12px 20px; font-weight: 700; border-radius: 10px; 
+            cursor: pointer; transition: 0.3s; flex: 1; text-align: center;
+        }
+        .btn:hover { background: #00cca3; transform: scale(1.02); }
+        .btn-blue { background: var(--accent-blue); color: #fff; }
+        .btn-blue:hover { background: #3367D6; }
+
+        /* Terminals */
+        .terminal {
+            background: #000; padding: 15px; border-radius: 12px;
+            font-family: 'Courier New', monospace; color: var(--text-dim);
+            border: 1px solid #333; height: 80px; overflow-y: auto; font-size: 0.85rem;
+        }
+
+        /* Health & AI Coach */
+        .health-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .stat-box { background: var(--surface-light); padding: 15px; border-radius: 12px; text-align: center; }
+        .stat-value { font-size: 1.6rem; font-weight: bold; color: var(--danger); }
+        .stat-label { font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+        
+        .ai-coach {
+            background: rgba(66, 133, 244, 0.1); border: 1px solid var(--accent-blue);
+            padding: 15px; border-radius: 12px; display: flex; gap: 15px; align-items: flex-start;
+        }
+        .ai-icon { font-size: 1.5rem; }
+        .ai-text { font-size: 0.9rem; color: #E0E0E0; }
+        .ai-title { color: var(--accent-blue); font-weight: bold; font-size: 0.8rem; text-transform: uppercase; margin-bottom: 5px; }
+
+        /* App Store Grid */
+        .app-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; }
+        .app-item {
+            background: var(--surface-light); padding: 15px; border-radius: 15px;
+            display: flex; align-items: center; gap: 15px; transition: 0.2s; cursor: pointer;
+        }
+        .app-item:hover { border: 1px solid var(--accent); }
+        .app-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; }
+        .app-name { font-weight: bold; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">AFSP OPERATOR</div>
+        <div style="color: var(--text-dim);">Workspace</div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-grid">
+
+            <div class="card">
+                <div class="card-header"><h2>⚡ Core Installer</h2></div>
+                <p class="desc">Install the AFSP Operating System directly via USB WebAPI.</p>
+                <div class="btn-group">
+                    <button class="btn" id="flash-btn">Install OS to Watch</button>
+                </div>
+                <div class="terminal" id="usb-terminal" style="margin-top: 15px;">
+                    > Waiting for USB connection...
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2>📞 Companion Sync</h2></div>
+                <p class="desc">Pair via Bluetooth to enable phone calls, SMS, and push notifications.</p>
+                <div class="btn-group">
+                    <button class="btn btn-blue" id="bt-btn">Pair Watch via Bluetooth</button>
+                </div>
+                <div class="terminal" id="bt-terminal" style="margin-top: 15px;">
+                    > BLE Service Disconnected.<br>
+                    > Call & Notification forwarding inactive.
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2>❤️ Fitness & AI Coach</h2></div>
+                <p class="desc">Local telemetry analyzed by on-device AI.</p>
+                
+                <div class="health-grid">
+                    <div class="stat-box">
+                        <div class="stat-value" id="bpm">--</div>
+                        <div class="stat-label">BPM</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="steps">0</div>
+                        <div class="stat-label">Steps</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="spo2">--%</div>
+                        <div class="stat-label">SpO2</div>
+                    </div>
+                </div>
+
+                <div class="ai-coach">
+                    <div class="ai-icon">✨</div>
+                    <div>
+                        <div class="ai-title">Gemini Fitness Coach</div>
+                        <div class="ai-text" id="ai-message">Waiting for sensor data to provide insights...</div>
+                    </div>
+                </div>
+
+                <button class="btn" style="background: transparent; border: 1px solid var(--danger); color: var(--danger); margin-top: 15px; width: 100%;" onclick="simulateHealth()">Sync Biometrics</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><h2>🛍️ App Repository</h2></div>
+                <p class="desc">Push native packages over WebUSB or Bluetooth.</p>
+                <div class="app-grid">
+                    <div class="app-item">
+                        <div class="app-icon" style="background: #171717; color: #4285F4;">✨</div>
+                        <div class="app-name">Gemini AI</div>
+                    </div>
+                    <div class="app-item">
+                        <div class="app-icon" style="background: #fff; color: #DB4437;">🎙️</div>
+                        <div class="app-name">Assistant</div>
+                    </div>
+                    <div class="app-item">
+                        <div class="app-icon" style="background: #000; color: #00f2fe;">d</div>
+                        <div class="app-name">TikTok</div>
+                    </div>
+                    <div class="app-item">
+                        <div class="app-icon" style="background: #ff0000; color: #fff;">▶</div>
+                        <div class="app-name">YouTube</div>
+                    </div>
+                    <div class="app-item">
+                        <div class="app-icon" style="background: #25D366; color: #fff;">💬</div>
+                        <div class="app-name">WhatsApp</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // WebUSB Flasher Simulation
+        document.getElementById('flash-btn').addEventListener('click', async () => {
+            const term = document.getElementById('usb-terminal');
+            term.innerHTML += "<br>> Requesting USB permission...";
+            try {
+                const device = await navigator.usb.requestDevice({ filters: [] });
+                term.innerHTML += `<br>> Connected to: ${device.productName}`;
+                term.innerHTML += `<br>> <span style="color:#00ffcc;">Flashing AFSP OS...</span>`;
+                term.scrollTop = term.scrollHeight;
+            } catch(e) {
+                term.innerHTML += `<br>> <span style="color:#ff4757;">Connection aborted.</span>`;
+                term.scrollTop = term.scrollHeight;
+            }
+        });
+
+        // Web Bluetooth Simulation
+        document.getElementById('bt-btn').addEventListener('click', async () => {
+            const term = document.getElementById('bt-terminal');
+            term.innerHTML += "<br>> Scanning for BLE devices...";
+            try {
+                // This opens the browser's native Bluetooth pairing menu
+                const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+                term.innerHTML += `<br>> Paired with: ${device.name || 'AFSP Watch'}`;
+                term.innerHTML += `<br>> <span style="color:#4285F4;">Call & Notification Sync Active.</span>`;
+                term.scrollTop = term.scrollHeight;
+            } catch(e) {
+                term.innerHTML += `<br>> <span style="color:#ff4757;">Pairing cancelled.</span>`;
+                term.scrollTop = term.scrollHeight;
+            }
+        });
+
+        // Health Tracking & Gemini Coach Logic
+        function simulateHealth() {
+            const bpm = Math.floor(Math.random() * (130 - 60) + 60);
+            const steps = Math.floor(Math.random() * 10000 + 2000);
+            
+            document.getElementById('bpm').innerText = bpm;
+            document.getElementById('steps').innerText = steps.toLocaleString();
+            document.getElementById('spo2').innerText = Math.floor(Math.random() * (100 - 95) + 95) + '%';
+
+            // AI Coach Logic based on simulated heart rate
+            const aiMessage = document.getElementById('ai-message');
+            if (bpm < 75) {
+                aiMessage.innerText = "Your resting heart rate looks great. Ready for a light jog?";
+            } else if (bpm >= 75 && bpm < 110) {
+                aiMessage.innerText = "You're moving! You've logged some good steps today. Keep the momentum up.";
+            } else {
+                aiMessage.innerText = "Heart rate is elevated. Looks like you're in the middle of a solid workout! Remember to hydrate.";
+            }
+        }
+    </script>
+</body>
+</html>
